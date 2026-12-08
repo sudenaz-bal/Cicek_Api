@@ -1,0 +1,67 @@
+const API = ""; // Ön yüz ve API aynı ASP.NET Core projesinde çalışır.
+let products = [], categories = [], cart = [], favorites = [];
+let token = localStorage.getItem("floraToken") || "";
+let currentUser = localStorage.getItem("floraUser") || "";
+const $ = (id) => document.getElementById(id);
+const money = (n) => new Intl.NumberFormat("tr-TR",{style:"currency",currency:"TRY",maximumFractionDigits:0}).format(Number(n)||0);
+const authHeaders = () => token ? {"Authorization":"Bearer "+token} : {};
+function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
+async function api(path, options={}) {
+  const headers={...(options.body?{"Content-Type":"application/json"}:{}),...authHeaders(),...(options.headers||{})};
+  const response=await fetch(API+path,{...options,headers});
+  const text=await response.text(); let data=null;
+  try{data=text?JSON.parse(text):null}catch{data=text}
+  if(!response.ok){let msg=typeof data==="string"?data:(data?.mesaj||data?.message||data?.title||"İşlem gerçekleştirilemedi.");throw new Error(msg)}
+  return data;
+}
+function flowerEmoji(name=""){const n=name.toLocaleLowerCase("tr");if(n.includes("gül"))return "🌹";if(n.includes("orkide"))return "🪷";if(n.includes("aloe"))return "🌵";if(n.includes("sukulent")||n.includes("echeveria"))return "🪴";if(n.includes("lale"))return "🌷";if(n.includes("papatya"))return "🌼";return "🌿"}
+function openModal(html){$("modalContent").innerHTML=html;$("modalOverlay").classList.remove("hidden")}
+function closeModal(){$("modalOverlay").classList.add("hidden")}
+function updateHeader(){$("cartCount").textContent=cart.reduce((s,x)=>s+x.adet,0);$("loginNav").textContent=token?(currentUser||"Hesabım"):"Giriş Yap"}
+async function loadData(){
+  try{
+    const [p,c]=await Promise.all([api("/api/Cicek"),api("/api/Kategori")]);
+    products=Array.isArray(p)?p:(p?.veriler||p?.data||[]);
+    categories=Array.isArray(c)?c:(c?.veriler||c?.data||[]);
+    renderCategories();renderProducts();
+  }catch(e){$("productGrid").innerHTML='<div class="loading">Ürünler yüklenemedi. API çalışıyor mu? <br><small>'+escapeHtml(e.message)+'</small></div>';$("productTotal").textContent="Bağlantı kurulamadı"}
+}
+function renderCategories(){
+  $("categorySelect").innerHTML='<option value="">Tüm kategoriler</option>'+categories.map(c=>`<option value="${c.id}">${escapeHtml(c.ad)}</option>`).join("");
+  $("categoryChips").innerHTML='<button class="chip active" data-category="">Tümü</button>'+categories.map(c=>`<button class="chip" data-category="${c.id}">${escapeHtml(c.ad)}</button>`).join("");
+  document.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{$("categorySelect").value=b.dataset.category;document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===b));renderProducts()}));
+}
+function renderProducts(){
+  const q=$("searchInput").value.trim().toLocaleLowerCase("tr"), cat=$("categorySelect").value, sort=$("sortSelect").value;
+  let list=products.filter(p=>(!q||(p.ad||"").toLocaleLowerCase("tr").includes(q)||(p.aciklama||"").toLocaleLowerCase("tr").includes(q))&&(!cat||String(p.kategoriId)===cat)&&p.aktif!==false);
+  if(sort==="asc")list.sort((a,b)=>a.fiyat-b.fiyat);if(sort==="desc")list.sort((a,b)=>b.fiyat-a.fiyat);
+  $("productTotal").textContent=`${list.length} ürün`;
+  $("productGrid").innerHTML=list.map(p=>{
+    const isFav=favorites.includes(p.id),img=p.resimUrl;
+    return `<article class="product-card"><div class="product-image">${img?`<img src="${escapeAttr(img)}" alt="${escapeAttr(p.ad)}" onerror="this.remove();this.parentElement.querySelector('.plant-placeholder').style.display='block'">`:""}<span class="plant-placeholder" ${img?'style="display:none"':""}>${flowerEmoji(p.ad)}</span><span class="product-badge">${escapeHtml(p.kategoriAdi||"FloraPulse")}</span><button class="heart-btn ${isFav?"active":""}" data-fav="${p.id}" aria-label="Favoriye ekle">${isFav?"♥":"♡"}</button></div><div class="product-info"><span class="product-category">${escapeHtml(p.kategoriAdi||"Bitki koleksiyonu")}</span><h3>${escapeHtml(p.ad)}</h3><p class="product-description">${escapeHtml(p.aciklama||"Doğanın güzelliğini yaşam alanınıza taşıyın.")}</p><div class="product-bottom"><span class="price">${money(p.fiyat)}</span><button class="add-btn" data-add="${p.id}">＋ Sepete Ekle</button></div></div></article>`
+  }).join("");
+  $("emptyState").classList.toggle("hidden",list.length!==0);
+  document.querySelectorAll("[data-add]").forEach(b=>b.addEventListener("click",()=>addCart(Number(b.dataset.add))));
+  document.querySelectorAll("[data-fav]").forEach(b=>b.addEventListener("click",()=>toggleFavorite(Number(b.dataset.fav))));
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function escapeAttr(s){return escapeHtml(s)}
+function requireLogin(){if(!token){showLogin();toast("Bu işlem için önce giriş yapmalısınız.");return false}return true}
+async function addCart(id){if(!requireLogin())return;try{await api("/api/SepetUrun",{method:"POST",body:JSON.stringify({cicekId:id,adet:1})});await loadCart();toast("Ürün sepetinize eklendi.")}catch(e){toast(e.message)}}
+async function toggleFavorite(id){if(!requireLogin())return;try{if(favorites.includes(id))await api("/api/Favori/"+id,{method:"DELETE"});else await api("/api/Favori/"+id,{method:"POST"});await loadFavorites();renderProducts();toast("Favorileriniz güncellendi.")}catch(e){toast(e.message)}}
+async function loadCart(){if(!token){cart=[];updateHeader();return}try{const d=await api("/api/SepetUrun");cart=Array.isArray(d)?d:(d?.urunler||[]);updateHeader()}catch{cart=[];updateHeader()}}
+async function loadFavorites(){if(!token){favorites=[];return}try{const d=await api("/api/Favori");const a=Array.isArray(d)?d:(d?.veriler||[]);favorites=a.map(x=>x.cicekId)}catch{favorites=[]}}
+function showLogin(){openModal(`<h2 id="modalTitle">Tekrar hoş geldiniz</h2><p class="modal-sub">FloraPulse dünyasına giriş yapın.</p><form id="loginForm"><label class="form-field"><span>E-posta adresi</span><input name="email" type="email" required placeholder="ornek@mail.com"></label><label class="form-field"><span>Şifre</span><input name="sifre" type="password" required placeholder="Şifreniz"></label><button class="form-submit">Giriş Yap</button></form><p class="form-switch">Henüz hesabınız yok mu? <button id="goRegister">Üye Ol</button></p>`);$("loginForm").addEventListener("submit",login);$("goRegister").addEventListener("click",showRegister)}
+function showRegister(){openModal(`<h2 id="modalTitle">Aramıza katılın</h2><p class="modal-sub">Hesabınızı oluşturun, doğanın güzelliklerini keşfedin.</p><form id="registerForm"><label class="form-field"><span>Ad</span><input name="ad" required maxlength="50"></label><label class="form-field"><span>Soyad</span><input name="soyad" required maxlength="50"></label><label class="form-field"><span>E-posta</span><input name="email" type="email" required></label><label class="form-field"><span>Telefon (isteğe bağlı)</span><input name="telefon" type="tel"></label><label class="form-field"><span>Şifre</span><input name="sifre" type="password" required minlength="6"></label><button class="form-submit">Hesap Oluştur</button></form><p class="form-switch">Zaten hesabınız var mı? <button id="goLogin">Giriş Yap</button></p>`);$("registerForm").addEventListener("submit",register);$("goLogin").addEventListener("click",showLogin)}
+async function login(e){e.preventDefault();const f=new FormData(e.target);try{const d=await api("/api/Auth/giris",{method:"POST",body:JSON.stringify({email:f.get("email"),sifre:f.get("sifre")})});token=d.token;currentUser=d.ad||"Hesabım";localStorage.setItem("floraToken",token);localStorage.setItem("floraUser",currentUser);closeModal();await afterLogin();toast("Giriş başarılı, hoş geldiniz!")}catch(err){toast(err.message)}}
+async function register(e){e.preventDefault();const f=new FormData(e.target);try{await api("/api/Auth/kayit",{method:"POST",body:JSON.stringify({ad:f.get("ad"),soyad:f.get("soyad"),email:f.get("email"),sifre:f.get("sifre"),telefon:f.get("telefon")||null})});toast("Kaydınız oluşturuldu. Şimdi giriş yapabilirsiniz.");showLogin()}catch(err){toast(err.message)}}
+async function afterLogin(){updateHeader();await Promise.all([loadCart(),loadFavorites()]);renderProducts()}
+async function showCart(){if(!requireLogin())return;await loadCart();const rows=cart.map(x=>`<div class="cart-row"><div class="cart-thumb">${flowerEmoji(x.cicekAdi)}</div><div class="cart-detail"><b>${escapeHtml(x.cicekAdi)}</b><small>${money(x.birimFiyat)} · Ara toplam: ${money(x.araToplam??x.birimFiyat*x.adet)}</small></div><div class="quantity"><button data-minus="${x.id}">−</button><span>${x.adet}</span><button data-plus="${x.id}">＋</button></div><button class="remove-btn" data-remove="${x.id}">×</button></div>`).join("");const total=cart.reduce((s,x)=>s+Number(x.araToplam??x.birimFiyat*x.adet),0);openModal(`<h2 id="modalTitle">Alışveriş sepetim</h2><p class="modal-sub">Sepetinizdeki ürünleri buradan düzenleyebilirsiniz.</p>${rows||'<div class="modal-empty">Sepetiniz henüz boş. 🌱</div>'}${rows?`<div class="cart-total"><span>Genel Toplam</span><span>${money(total)}</span></div><button class="form-submit" id="checkoutBtn">Siparişi Tamamla</button>`:""}`);document.querySelectorAll("[data-minus]").forEach(b=>b.onclick=()=>changeQuantity(Number(b.dataset.minus),-1));document.querySelectorAll("[data-plus]").forEach(b=>b.onclick=()=>changeQuantity(Number(b.dataset.plus),1));document.querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>removeCart(Number(b.dataset.remove)));if($("checkoutBtn"))$("checkoutBtn").onclick=showCheckout}
+async function changeQuantity(id,delta){const item=cart.find(x=>x.id===id);if(!item)return;const n=item.adet+delta;try{if(n<=0)await api("/api/SepetUrun/"+id,{method:"DELETE"});else await api("/api/SepetUrun/"+id,{method:"PUT",body:JSON.stringify({adet:n})});await showCart()}catch(e){toast(e.message)}}
+async function removeCart(id){try{await api("/api/SepetUrun/"+id,{method:"DELETE"});await showCart();await loadCart()}catch(e){toast(e.message)}}
+function showCheckout(){openModal(`<h2 id="modalTitle">Teslimat bilgileri</h2><p class="modal-sub">Siparişinizi tamamlamak için teslimat adresinizi girin.</p><form id="checkoutForm"><label class="form-field"><span>Teslimat adresi</span><textarea name="adres" rows="4" required maxlength="500" placeholder="Mahalle, sokak, bina ve daire bilgisi..."></textarea></label><button class="form-submit">Siparişi Oluştur</button></form>`);$("checkoutForm").onsubmit=async e=>{e.preventDefault();const adres=new FormData(e.target).get("adres");try{await api("/api/Siparis",{method:"POST",body:JSON.stringify({teslimatAdresi:adres})});await loadCart();closeModal();toast("Siparişiniz başarıyla oluşturuldu!")}catch(err){toast(err.message)}}}
+async function showFavorites(){if(!requireLogin())return;await loadFavorites();const list=products.filter(p=>favorites.includes(p.id));openModal(`<h2 id="modalTitle">Favorilerim</h2><p class="modal-sub">Beğendiğiniz bitkiler burada.</p>${list.length?list.map(p=>`<div class="cart-row"><div class="cart-thumb">${flowerEmoji(p.ad)}</div><div class="cart-detail"><b>${escapeHtml(p.ad)}</b><small>${money(p.fiyat)}</small></div><button class="remove-btn" data-unfav="${p.id}">×</button></div>`).join(""):'<div class="modal-empty">Henüz favori ürününüz yok. ♡</div>'}`);document.querySelectorAll("[data-unfav]").forEach(b=>b.onclick=()=>toggleFavorite(Number(b.dataset.unfav)).then(showFavorites))}
+$("closeModal").onclick=closeModal;$("modalOverlay").addEventListener("click",e=>{if(e.target===$("modalOverlay"))closeModal()});$("loginNav").onclick=()=>token?showAccount():showLogin();$("cartNav").onclick=showCart;$("favoriteNav").onclick=showFavorites;$("searchInput").addEventListener("input",renderProducts);$("categorySelect").addEventListener("change",()=>{document.querySelectorAll(".chip").forEach(b=>b.classList.toggle("active",b.dataset.category===$("categorySelect").value));renderProducts()});$("sortSelect").addEventListener("change",renderProducts);$("menuBtn").onclick=()=>$("mainNav")?.classList.toggle("open");
+async function showAccount(){openModal(`<h2 id="modalTitle">Merhaba, ${escapeHtml(currentUser||"")}</h2><p class="modal-sub">FloraPulse hesabınız.</p><button class="form-submit" id="ordersBtn">Siparişlerimi Görüntüle</button><button class="form-submit" id="logoutBtn" style="background:#a66f6a">Çıkış Yap</button>`);$("ordersBtn").onclick=showOrders;$("logoutBtn").onclick=()=>{token="";currentUser="";localStorage.removeItem("floraToken");localStorage.removeItem("floraUser");cart=[];favorites=[];updateHeader();renderProducts();closeModal();toast("Çıkış yapıldı.")}}
+async function showOrders(){try{const d=await api("/api/Siparis/benim");const a=Array.isArray(d)?d:[];openModal(`<h2 id="modalTitle">Siparişlerim</h2><p class="modal-sub">Geçmiş siparişleriniz.</p>${a.length?a.map(x=>`<div class="cart-row"><div class="cart-detail"><b>Sipariş #${x.id}</b><small>${new Date(x.siparisTarihi).toLocaleDateString("tr-TR")} · ${escapeHtml(x.durum)}</small></div><b>${money(x.toplamTutar)}</b></div>`).join(""):'<div class="modal-empty">Henüz siparişiniz bulunmuyor.</div>'}`)}catch(e){toast(e.message)}}
+updateHeader();loadData();if(token)afterLogin();

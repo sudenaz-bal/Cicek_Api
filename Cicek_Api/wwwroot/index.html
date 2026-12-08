@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#315b45">
+  <title>FloraPulse | Doğanın En Güzel Hali</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/site.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#"><span class="brand-mark">✿</span><span>flora<span class="brand-light">pulse</span><small>DOĞANIN EN GÜZEL HALİ</small></span></a>
+  <nav class="main-nav" id="mainNav">
+    <a href="#anasayfa">Ana Sayfa</a><a href="#urunler">Çiçekler</a><a href="#hakkimizda">Hikâyemiz</a>
+  </nav>
+  <div class="header-actions">
+    <button class="icon-btn" id="favoriteNav" title="Favoriler">♡ <span class="desktop-label">Favoriler</span></button>
+    <button class="icon-btn" id="cartNav" title="Sepet">♧ <span class="desktop-label">Sepet</span><b class="count" id="cartCount">0</b></button>
+    <button class="login-btn" id="loginNav">Giriş Yap</button>
+    <button class="menu-btn" id="menuBtn" aria-label="Menüyü aç">☰</button>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="anasayfa">
+  <div class="hero-copy">
+    <span class="eyebrow"><i></i> HER MEVSİM TAZE, HER ZAMAN ÖZEL</span>
+    <h1>Biraz doğa,<br><em>biraz mutluluk.</em></h1>
+    <p>Yaşam alanınıza renk katacak çiçekler ve bitkiler FloraPulse'ta sizi bekliyor. Sevdiklerinize doğanın en güzel halini hediye edin.</p>
+    <a class="primary-btn" href="#urunler">Çiçekleri Keşfet <span>↗</span></a>
+    <div class="hero-note"><span>✿</span> Özenle seçildi, sevgiyle hazırlandı.</div>
+  </div>
+  <div class="hero-art">
+    <div class="hero-blob"></div>
+    <div class="hero-photo"><div class="hero-flower">🌷</div><span class="photo-tag">Doğadan ilhamla</span></div>
+    <div class="floating-card"><span>✿</span><div><b>Her çiçekte</b><small>küçük bir mutluluk</small></div></div>
+    <div class="hero-sparkle sparkle-one">✳</div><div class="hero-sparkle sparkle-two">✦</div>
+  </div>
+</section>
+
+<section class="benefits">
+  <div><span>✿</span><p><b>Özenle seçilmiş</b><small>Her bitkide kalite</small></p></div>
+  <div><span>♡</span><p><b>Sevgiyle hazırlanır</b><small>Her siparişte özen</small></p></div>
+  <div><span>♧</span><p><b>Bitki bakım önerileri</b><small>Yeşil yaşamı keşfet</small></p></div>
+</section>
+
+<section class="products-section" id="urunler">
+  <div class="section-heading">
+    <div><span class="eyebrow">FLORAPULSE KOLEKSİYONU</span><h2>Doğanın güzellikleri</h2><p>Tarzınıza ve yaşam alanınıza uygun favori bitkinizi bulun.</p></div>
+    <span class="product-total" id="productTotal">Ürünler yükleniyor...</span>
+  </div>
+  <div class="shop-tools">
+    <div class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Çiçek veya bitki ara..."></div>
+    <select id="categorySelect" aria-label="Kategori"><option value="">Tüm kategoriler</option></select>
+    <select id="sortSelect" aria-label="Sıralama"><option value="">Varsayılan sıralama</option><option value="asc">Fiyat: Artan</option><option value="desc">Fiyat: Azalan</option></select>
+  </div>
+  <div class="category-chips" id="categoryChips"><button class="chip active" data-category="">Tümü</button></div>
+  <div class="product-grid" id="productGrid"><div class="loading">Çiçekler yükleniyor...</div></div>
+  <div class="empty-state hidden" id="emptyState"><span>🌱</span><h3>Aradığınız bitkiyi bulamadık</h3><p>Arama kelimenizi veya kategori seçiminizi değiştirebilirsiniz.</p></div>
+</section>
+
+<section class="story-section" id="hakkimizda">
+  <div class="story-art"><div class="story-circle">🌿</div><span class="story-stamp">GROW WITH<br>LOVE</span></div>
+  <div class="story-copy"><span class="eyebrow">BİZİM HİKÂYEMİZ</span><h2>Her yaprakta<br>yeni bir başlangıç.</h2><p>FloraPulse olarak doğanın yaşamımıza kattığı güzelliğe inanıyoruz. Evinize, ofisinize veya sevdiklerinize küçük bir yeşil dokunuş katmanız için buradayız.</p><a href="#urunler" class="text-link">Koleksiyonu incele ↗</a></div>
+</section>
+</main>
+
+<footer><a class="brand footer-brand" href="#"><span class="brand-mark">✿</span><span>flora<span class="brand-light">pulse</span><small>DOĞANIN EN GÜZEL HALİ</small></span></a><p>Doğanın güzelliğini yaşam alanınıza taşıyın.</p><small>© 2026 FloraPulse. Tüm hakları saklıdır.</small></footer>
+
+<div class="overlay hidden" id="modalOverlay">
+  <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="close-btn" id="closeModal" aria-label="Kapat">×</button>
+    <div id="modalContent"></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/js/site.js"></script>
+</body>
+</html>

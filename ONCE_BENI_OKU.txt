@@ -1,0 +1,21 @@
+FLORAPULSE - HTML ON YUZ ENTEGRE EDILMIS PROJE
+
+1) ZIP dosyasini bilgisayarinizda bir klasore cikartin.
+2) Cicek_Api.sln dosyasini Visual Studio ile acin.
+3) Cozum Gezgini'nde Cicek_Api projesine sag tiklayip Baslangic Projesi Olarak Ayarla secin.
+4) Ustteki calistirma profilinin https oldugunu kontrol edin.
+5) Yesil Baslat (F5) tusuna basin.
+6) Tarayicida https://localhost:7100/ adresini acin. Artik Swagger yerine FloraPulse on yuzu acilacaktir.
+7) Swagger'a gitmek icin https://localhost:7100/swagger adresini kullanabilirsiniz.
+
+ONEMLI:
+- HTML dosyasi wwwroot/index.html konumundadir.
+- CSS dosyasi wwwroot/css/site.css konumundadir.
+- JavaScript dosyasi wwwroot/js/site.js konumundadir.
+- Program.cs icine UseDefaultFiles ve UseStaticFiles eklendi. Bunlar olmadan HTML/CSS/JS tarayiciya sunulmaz.
+- appsettings.json icindeki SQL Server sunucusu LAPTOP-44EC8IJA\SQLEXPRESS ve veritabani CicekDb olarak ayarlanmistir.
+- Proje ilk acilista veritabani yoksa EnsureCreated ile olusturur ve ornek cicekleri ekler. Bu pakette Migrations klasoru bulunmadigi icin Paket Yoneticisi Konsolu'nda Update-Database calistirmaniz gerekmiyor.
+
+Giris denemesi icin ornek yonetici hesabi:
+E-posta: admin@cicek.com
+Sifre: Admin123!
