@@ -25,11 +25,11 @@ public class CicekKaydetDto
     public decimal Fiyat { get; set; }
     public string? ResimUrl { get; set; }
     public int KategoriId { get; set; }
-    public string IsikIhtiyaci { get; set; } = "Orta";   // Az, Orta, Çok
-    public string SulamaSikligi { get; set; } = "Orta";  // Az, Orta, Çok
-    public string BakimZorlugu { get; set; } = "Orta";   // Kolay, Orta, Zor
+    public string IsikIhtiyaci { get; set; } = "Orta"; 
+    public string SulamaSikligi { get; set; } = "Orta";  
+    public string BakimZorlugu { get; set; } = "Orta"; 
     public bool Aktif { get; set; } = true;
-    public int BaslangicStok { get; set; }               // sadece eklerken kullanılır
+    public int BaslangicStok { get; set; }               
 }
 
 public class CicekFiltreDto

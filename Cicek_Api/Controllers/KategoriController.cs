@@ -7,6 +7,8 @@ namespace Cicek_Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+
+//eklendi
 public class KategoriController(IKategoriService servis) : ControllerBase
 {
     [HttpGet]

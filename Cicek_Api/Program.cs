@@ -13,7 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<CicekDbContext>(o =>
     o.UseSqlServer(builder.Configuration.GetConnectionString("CicekBaglanti")));
 
-// Repository ve servisler
+
 builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IKullaniciService, KullaniciService>();
@@ -25,7 +25,7 @@ builder.Services.AddScoped<ISiparisService, SiparisService>();
 builder.Services.AddScoped<IYorumService, YorumService>();
 builder.Services.AddScoped<IFavoriService, FavoriService>();
 
-// JWT
+
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(o =>
     {
@@ -74,7 +74,6 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
-// Veritabanını (yoksa) oluştur ve örnek veriyi ekle
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<CicekDbContext>();
@@ -89,14 +88,12 @@ app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
 
-// HTML, CSS ve JavaScript dosyalarını wwwroot klasöründen sunar.
+
 app.UseDefaultFiles();
 app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
-
-// Ana adres (/) wwwroot/index.html dosyasını otomatik açar.
 app.MapControllers();
 
 app.Run();
