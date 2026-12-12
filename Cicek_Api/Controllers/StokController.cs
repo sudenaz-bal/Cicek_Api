@@ -7,7 +7,7 @@ namespace Cicek_Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Roles = "Admin")]
+[Authorize(Policy = "Yonetim")]
 public class StokController(IStokService servis) : ControllerBase
 {
     [HttpGet]

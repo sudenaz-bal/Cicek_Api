@@ -10,6 +10,8 @@ namespace Cicek_Api.Controllers;
 [Authorize]
 public class FavoriController(IFavoriService servis) : ControllerBase
 {
+
+    
     [HttpGet]
     public async Task<IActionResult> Listele() => Ok(await servis.ListeleAsync(User.KullaniciId()));
 

@@ -26,15 +26,15 @@ public class CicekController(ICicekService servis) : ControllerBase
     });
 
     [HttpPost]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = "Yonetim")]
     public async Task<IActionResult> Ekle(CicekKaydetDto dto) => Ok(await servis.EkleAsync(dto));
 
     [HttpPut("{id:int}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = "Yonetim")]
     public async Task<IActionResult> Guncelle(int id, CicekKaydetDto dto) => Ok(await servis.GuncelleAsync(id, dto));
 
     [HttpDelete("{id:int}")]
-    [Authorize(Roles = "Admin")]
+    [Authorize(Policy = "Yonetim")]
     public async Task<IActionResult> Sil(int id)
     {
         await servis.SilAsync(id);

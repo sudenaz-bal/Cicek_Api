@@ -43,8 +43,20 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             NameClaimType = "email",
             ClockSkew = TimeSpan.Zero
         };
+
+var yonetimErisimi = (builder.Configuration["Guvenlik:YonetimErisimi"] ?? "GirisYapan").Trim().ToLowerInvariant();
+builder.Services.AddAuthorization(o =>
+{
+    o.AddPolicy("Yonetim", p =>
+    {
+        switch (yonetimErisimi)
+        {
+            case "herkes": p.RequireAssertion(_ => true); break;   
+            case "admin": p.RequireRole("Admin"); break;          
+            default: p.RequireAuthenticatedUser(); break;          
+        }
     });
-builder.Services.AddAuthorization();
+});
 
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
@@ -74,6 +86,7 @@ builder.Services.AddSwaggerGen(c =>
 
 var app = builder.Build();
 
+
 using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<CicekDbContext>();
@@ -84,7 +97,7 @@ using (var scope = app.Services.CreateScope())
 app.UseMiddleware<HataYakalamaMiddleware>();
 
 app.UseSwagger();
-app.UseSwaggerUI();
+app.UseSwaggerUI(c => c.EnablePersistAuthorization());
 
 app.UseHttpsRedirection();
 
@@ -94,6 +107,8 @@ app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
+
+
 app.MapControllers();
 
 app.Run();
