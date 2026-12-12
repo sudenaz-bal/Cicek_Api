@@ -10,6 +10,7 @@ namespace Cicek_Api.Controllers;
 [Authorize]
 public class SepetController(ISepetService servis) : ControllerBase
 {
+    //Guncellendi
     [HttpGet]
     public async Task<IActionResult> Getir() => Ok(await servis.GetirAsync(User.KullaniciId()));
 
